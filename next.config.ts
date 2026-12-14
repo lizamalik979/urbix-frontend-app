@@ -1,9 +1,25 @@
 import type { NextConfig } from "next";
 
+/**
+ * Public URL of the folder the backend uploads admin images to (the backend's MEDIA_PUBLIC_URL).
+ * Set MEDIA_PUBLIC_URL here too when the media host changes, e.g. when the site moves off the Hostinger preview domain.
+ */
+const mediaPublicUrl = (
+  process.env.MEDIA_PUBLIC_URL ?? "https://avid-snow-dinosaur-83.hostingersite.com/uploads/products"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    remotePatterns: [
+      // Product, category and banner images uploaded through the admin panel (FTP storage on Hostinger).
+      new URL(`${mediaPublicUrl}/**`),
+      // Images uploaded before the move off Cloudinary.
+      new URL("https://res.cloudinary.com/**"),
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

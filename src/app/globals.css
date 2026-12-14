@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* URBIX design tokens (from the Figma "Falak food" file) */
+@theme {
+  --color-rust: #9e3701; /* primary/rust */
+  --color-amber: #c46a25; /* primary/amber */
+  --color-sand: #f2dfcf; /* primary/sand */
+  --color-ivory: #f7f3f0; /* secondary/ivory */
+  --color-espresso: #140a06; /* secondary/espresso */
+  --color-brown: #753415; /* secondary/brown */
+  --color-cream: #fffdf9; /* product card body */
+  --color-oat: #faf0e0; /* product card image well */
+  --color-navy: #0b2a66; /* Urnova / drinks accent */
+  --color-leaf: #0c831f; /* success: "added to your cart", savings */
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+
+  /* The 1440px Figma frame: pixel-positioned desktop layouts switch on here. */
+  --breakpoint-wide: 90rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* Full-bleed section wrapper: 1344px content at the 1440px design width. */
+@utility page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @variant md {
+    padding-inline: 32px;
+  }
+
+  @variant xl {
+    padding-inline: 48px;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+/* The page behind the open cart drawer doesn't scroll. */
+html:has(dialog[data-cart-drawer][open]) {
+  overflow: hidden;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  /* Figma sets DM Sans' optical size axis to 14 everywhere. */
+  font-variation-settings: "opsz" 14;
 }
