@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BRANDS_PATH } from "@/lib/brands";
-import { listingHref, parseListingParams } from "@/lib/catalog";
+import { categoryHref } from "@/lib/catalog";
 import { getNavCategories } from "@/lib/catalog-api";
 import { AccountLink, AccountMenu } from "./AccountMenu";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -16,9 +16,6 @@ const navLinkBase =
 function navLinkClass(current: boolean) {
   return `${navLinkBase} ${current ? "border-rust text-rust" : "border-transparent hover:border-sand"}`;
 }
-
-/** URL of the listing filtered to one category (the listing filters by category name). */
-const categoryHref = (name: string) => listingHref(parseListingParams({}), { categories: [name] });
 
 /**
  * `active`: "home", "account" (highlights the account control), "brands" (the Our Brands page), or the name of
@@ -90,9 +87,6 @@ export async function SiteHeader({ active = "home", query = "" }: { active?: str
           >
             Our Brands
           </Link>
-          <a href="#" className={navLinkClass(false)}>
-            Recipes
-          </a>
         </nav>
       </div>
     </header>

@@ -3,7 +3,8 @@
  * Swap these for API/CMS data when the catalogue backend is ready.
  */
 
-import { LISTING_PATH } from "./catalog";
+import { ACCOUNT_PATH } from "./account";
+import { BRANDS_PATH } from "./brands";
 
 export type Product = {
   id: string;
@@ -258,24 +259,17 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-/** Each label with where it goes; "#" until that page exists. */
-const footerLinks = (href: string, labels: string[]) => labels.map((label) => ({ label, href }));
-
+/** The footer's columns after "Shop", whose links are the catalogue's categories (SiteFooter loads them). */
 export const footerColumns = [
   {
-    title: "Shop",
-    links: footerLinks(LISTING_PATH, ["Masalas", "Chips & Namkeen", "Drinks", "Kitchen Boxes", "Gift hampers"]),
-  },
-  {
     title: "Our brands",
-    links: footerLinks("#", ["URBIX story", "Urnova story", "About URBIX", "Quality & lab tests"]),
+    links: [{ label: "Our Brands", href: BRANDS_PATH }],
   },
   {
-    title: "Help",
-    links: footerLinks("#", ["Track order", "Returns & refunds", "Shipping", "FAQ", "Contact us"]),
-  },
-  {
-    title: "Business",
-    links: footerLinks("#", ["Bulk & office orders", "Become a distributor", "Careers"]),
+    title: "Your account",
+    links: [
+      { label: "Cart", href: "/cart" },
+      { label: "Dashboard", href: ACCOUNT_PATH },
+    ],
   },
 ];

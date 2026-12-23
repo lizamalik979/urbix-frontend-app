@@ -1,19 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
+import { categoryHref } from "@/lib/catalog";
+import { getNavCategories } from "@/lib/catalog-api";
 import { footerColumns } from "@/lib/home-content";
 
-const socials = [
-  { label: "f", name: "Facebook" },
-  { label: "ig", name: "Instagram" },
-  { label: "yt", name: "YouTube" },
-  { label: "in", name: "LinkedIn" },
-];
+export async function SiteFooter() {
+  const categories = await getNavCategories();
+  const columns = [
+    ...(categories.length > 0
+      ? [{ title: "Shop", links: categories.map((c) => ({ label: c.name, href: categoryHref(c.name) })) }]
+      : []),
+    ...footerColumns,
+  ];
 
-export function SiteFooter() {
   return (
     <footer className="mt-20 bg-espresso pt-16 pb-7 text-sand">
       <div className="page-container">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 xl:grid-cols-[minmax(0,340px)_repeat(4,minmax(0,195px))] xl:justify-between">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 xl:grid-cols-[minmax(0,340px)_repeat(3,minmax(0,195px))] xl:justify-between">
           <div className="col-span-2 flex flex-col items-start md:col-span-3 xl:col-span-1">
             <Link href="/" aria-label="URBIX home">
               <Image
@@ -26,22 +29,9 @@ export function SiteFooter() {
             <p className="w-[280px] pt-4 text-[15px] leading-[22.5px]">
               URBIX — home of masalas, crunchy namkeen and Urnova drinks.
             </p>
-            <ul className="flex gap-2.5 pt-5">
-              {socials.map((social) => (
-                <li key={social.label}>
-                  <a
-                    href="#"
-                    aria-label={social.name}
-                    className="flex size-10 items-center justify-center rounded-[20px] border border-white/25 text-xs leading-[18px] font-bold text-white transition-colors hover:border-white hover:bg-white/10"
-                  >
-                    {social.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          {footerColumns.map((column) => (
+          {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <h2 className="font-display text-base leading-6 font-semibold text-white">
                 {column.title}

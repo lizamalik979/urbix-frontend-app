@@ -259,6 +259,9 @@ export function listingHref(params: ListingParams, changes: Partial<ListingParam
   return search ? `${LISTING_PATH}?${search}` : LISTING_PATH;
 }
 
+/** URL of the listing filtered to one category (the listing filters by category name). */
+export const categoryHref = (name: string) => listingHref(parseListingParams({}), { categories: [name] });
+
 /** The one chosen category, when exactly one is: the page is then that category's page. */
 export function singleCategory(params: ListingParams): string | null {
   return params.categories.length === 1 ? params.categories[0] : null;
