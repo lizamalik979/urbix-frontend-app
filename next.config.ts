@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Run Turbopack's loaders (e.g. @tailwindcss/turbopack) in worker threads instead of child processes.
+    // The deploy sandbox blocks the loopback TCP connection child processes use (ECONNREFUSED 127.0.0.1).
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   images: {
     remotePatterns: [
       // Product, category and banner images uploaded through the admin panel (FTP storage on Hostinger).
