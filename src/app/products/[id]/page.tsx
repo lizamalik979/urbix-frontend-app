@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ProductDetails, ProductDetailsSkeleton, ProductHeader } from "@/components/product/ProductDetails";
@@ -37,7 +36,6 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
         <Suspense fallback={<ProductDetailsSkeleton />}>
           <ProductDetails params={params} />
         </Suspense>
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CartSuggestions } from "@/components/cart/CartSuggestions";
 import { CartView } from "@/components/cart/CartView";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDeliveryPolicy } from "@/lib/delivery-api";
@@ -24,7 +23,6 @@ export default async function CartPage() {
       <main className="flex-1">
         <CartView delivery={delivery} />
         <CartSuggestions freeDelivery={delivery?.freeFrom != null} />
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>

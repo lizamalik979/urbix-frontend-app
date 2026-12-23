@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -19,7 +18,6 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
       <SiteHeader active="account" />
       <main className="flex-1">
         {children}
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>

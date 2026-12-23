@@ -3,7 +3,6 @@ import { CustomerStories } from "@/components/home/CustomerStories";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { OurBrands } from "@/components/home/OurBrands";
 import { LatestProductsSection } from "@/components/home/LatestProductsSection";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { ShopByCategory } from "@/components/home/ShopByCategory";
 import { SnacksBanner } from "@/components/home/SnacksBanner";
 import { SpiceBanner } from "@/components/home/SpiceBanner";
@@ -25,7 +24,6 @@ export default function Home() {
         <WhyChooseUrbix />
         <CustomerStories />
         <SpiceBanner />
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>

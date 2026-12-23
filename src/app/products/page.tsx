@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProductListing, ProductListingSkeleton } from "@/components/catalog/ProductListing";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { SpiceBanner } from "@/components/home/SpiceBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -31,7 +30,6 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
           <ProductListing searchParams={searchParams} />
         </Suspense>
         <SpiceBanner />
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>

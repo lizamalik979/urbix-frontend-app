@@ -4,7 +4,6 @@ import Link from "next/link";
 import { BrandStories } from "@/components/brands/BrandStories";
 import { BrandsHero } from "@/components/brands/BrandsHero";
 import { CategoryChapter } from "@/components/brands/CategoryChapter";
-import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNewsletter";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { categoryHighlights } from "@/lib/brands";
@@ -113,8 +112,6 @@ export default async function BrandsPage() {
             </div>
           </section>
         )}
-
-        <QuickDeliveryAndNewsletter />
       </main>
       <SiteFooter />
     </>
