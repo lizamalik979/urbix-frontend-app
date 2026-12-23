@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Package, ShoppingCart, Trash2, Truck } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { displayLabel } from "@/lib/cart";

@@ -13,7 +13,7 @@
 
 import { cacheLife, cacheTag } from "next/cache";
 import { API_URL } from "./auth-api";
-import { DEFAULT_PRODUCT_STOCK, DEFAULT_SORT, LISTING_PATH, type CatalogProduct } from "./catalog";
+import { CLEARED_FILTERS, DEFAULT_PRODUCT_STOCK, DEFAULT_SORT, LISTING_PATH, type CatalogProduct } from "./catalog";
 import { getProducts } from "./catalog-api";
 import { asArray, asNumber, asRecord, asString } from "./json";
 import type { DetailOption, ProductDetail, Review } from "./product-detail";
@@ -77,15 +77,7 @@ export async function getProductDetail(id: string): Promise<ProductDetail | null
 
 /** Other products from the same category, for "You May Also Like". Never throws: the section is optional. */
 export async function getRelatedProducts(category: string, excludeId: string): Promise<CatalogProduct[]> {
-  const page = await getProducts({
-    category,
-    minPrice: null,
-    maxPrice: null,
-    sort: DEFAULT_SORT,
-    page: 1,
-    view: "grid",
-    facets: {},
-  }).catch(() => null);
+  const page = await getProducts({ ...CLEARED_FILTERS, q: "", categories: [category], sort: DEFAULT_SORT, page: 1 }).catch(() => null);
   return (page?.products ?? []).filter((p) => p.id !== excludeId).slice(0, RELATED_LIMIT);
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, CircleAlert, Lock, Package, Plus, ShoppingCart, Trash2, X } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getCartRecommendations, type CartRecommendation } from "@/app/actions/cart";
@@ -322,7 +322,7 @@ function Recommendations() {
       <h3 id="cart-drawer-recs" className="text-[12px] font-bold tracking-[0.18em] uppercase">
         You might also like
       </h3>
-      <ul className="-mx-5 flex gap-2.5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-7 sm:px-7">
+      <ul className="relative -mx-5 flex gap-2.5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-7 sm:px-7">
         {shown.map((item) => (
           <li
             key={item.productId}

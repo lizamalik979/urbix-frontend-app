@@ -1,15 +1,22 @@
 import { ChevronRight, LayoutGrid, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   LISTING_PATH,
   listingHref,
+  parseListingParams,
   type CatalogCategory,
   type ListingBanner,
   type ListingParams,
 } from "@/lib/catalog";
 
-export function Breadcrumb({ category }: { category: string | null }) {
+/** Home › All Products › category › search, each step but the last a link. */
+export function Breadcrumb({ category, search = "" }: { category: string | null; search?: string }) {
+  const steps: { label: string; href: string }[] = [{ label: "All Products", href: LISTING_PATH }];
+  if (category) steps.push({ label: category, href: listingHref(parseListingParams({}), { categories: [category] }) });
+  if (search) steps.push({ label: `Search: “${search}”`, href: "" });
+
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center gap-2 text-[15px]">
@@ -18,28 +25,24 @@ export function Breadcrumb({ category }: { category: string | null }) {
             Home
           </Link>
         </li>
-        <li aria-hidden>
-          <ChevronRight size={14} />
-        </li>
-        {category ? (
-          <>
-            <li>
-              <Link href={LISTING_PATH} className="hover:text-rust">
-                All Products
-              </Link>
-            </li>
+        {steps.map((step, i) => (
+          <Fragment key={step.label}>
             <li aria-hidden>
               <ChevronRight size={14} />
             </li>
-            <li aria-current="page" className="font-semibold">
-              {category}
-            </li>
-          </>
-        ) : (
-          <li aria-current="page" className="font-semibold">
-            All Products
-          </li>
-        )}
+            {i === steps.length - 1 ? (
+              <li aria-current="page" className="font-semibold">
+                {step.label}
+              </li>
+            ) : (
+              <li>
+                <Link href={step.href} className="hover:text-rust">
+                  {step.label}
+                </Link>
+              </li>
+            )}
+          </Fragment>
+        ))}
       </ol>
     </nav>
   );
@@ -119,12 +122,12 @@ export function CategoryPills({
   allImage: string | null;
 }) {
   return (
-    <nav aria-label="Categories" className="overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="Categories" className="relative overflow-x-auto [scrollbar-width:none]">
       <ul className="flex w-max gap-3 p-px">
         <li>
           <CategoryPill
-            href={listingHref(params, { category: null })}
-            active={!params.category}
+            href={listingHref(params, { categories: [], subCategories: [] })}
+            active={params.categories.length === 0}
             label="All Products"
             count={allCount}
             image={allImage}
@@ -134,8 +137,8 @@ export function CategoryPills({
         {categories.map((category) => (
           <li key={category.id}>
             <CategoryPill
-              href={listingHref(params, { category: category.name })}
-              active={params.category === category.name}
+              href={listingHref(params, { categories: [category.name], subCategories: [] })}
+              active={params.categories.includes(category.name)}
               label={category.name}
               count={category.productCount}
               image={category.image}

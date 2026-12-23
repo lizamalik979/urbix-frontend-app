@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
       new URL(`${mediaPublicUrl}/**`),
       // Images uploaded before the move off Cloudinary.
       new URL("https://res.cloudinary.com/**"),
+      // Placeholder photos the backend gives products imported without images (productCsv.ts placeholderImageUrl).
+      // Object form with no `search` key, because the URL carries the label in ?text=…&font=…
+      { protocol: "https", hostname: "placehold.co", pathname: "/**" },
     ],
   },
   turbopack: {

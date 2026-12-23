@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Banknote, CircleCheck, Clock, CreditCard, Package, RotateCcw } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OrderProgress } from "@/components/account/OrderTracker";

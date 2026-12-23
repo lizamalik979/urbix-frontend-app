@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus, ShoppingCart } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isSignedIn } from "@/app/actions/cart";
@@ -253,7 +253,7 @@ function OptionPicker({
         aria-label={option.name}
         className={
           photos
-            ? "-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:px-0"
+            ? "relative -mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:px-0"
             : "flex flex-wrap gap-3"
         }
       >

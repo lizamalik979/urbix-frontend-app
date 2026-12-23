@@ -12,6 +12,8 @@ export function SpiceBanner() {
             src="/images/spice-banner.png"
             alt="Bowls of red chilli, turmeric and whole spices with dried chillies"
             fill
+            // Above the fold on /products, where it's the Largest Contentful Paint
+            loading="eager"
             sizes="(min-width: 1440px) 1344px, 100vw"
             className="object-cover"
           />

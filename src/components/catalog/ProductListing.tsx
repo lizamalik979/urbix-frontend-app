@@ -12,11 +12,13 @@ import {
   hasActiveFilters,
   listingHref,
   parseListingParams,
+  singleCategory,
   type ListingBanner,
 } from "@/lib/catalog";
 import { CatalogProductCard } from "./CatalogProductCard";
 import { FilterPanel } from "./FilterPanel";
 import { ListingControls } from "./ListingControls";
+import { StickySidebar } from "./StickySidebar";
 import { Breadcrumb, CategoryBanner, CategoryPills } from "./ListingHeader";
 import { AppliedFilters, ListingMessage, Pagination, PromoCard } from "./ListingResults";
 
@@ -38,7 +40,7 @@ export async function ProductListing({
   const [categories, content, groups, summary] = await Promise.all([
     optional(getCategories(), []),
     optional(getListingContent(), null),
-    optional(getFacets(parsed.category), []),
+    optional(getFacets(singleCategory(parsed)), []),
     optional(getCatalogSummary(), { bounds: null, total: null }),
   ]);
 
@@ -54,20 +56,24 @@ export async function ProductListing({
     return null;
   });
 
-  const activeCategory = categories.find((c) => c.name === params.category) ?? null;
-  const banner: ListingBanner = activeCategory
+  const categoryName = singleCategory(params);
+  const activeCategory = categories.find((c) => c.name === categoryName) ?? null;
+  const banner: ListingBanner = params.q
+    ? {
+        eyebrow: activeCategory ? `Search in ${activeCategory.name}` : "Search results",
+        title: `“${params.q}”`,
+        description: null,
+        image: activeCategory?.image ?? content?.banner?.image ?? null,
+      }
+    : activeCategory
     ? {
         eyebrow: null,
         title: activeCategory.name,
         description: activeCategory.description,
         image: activeCategory.image ?? content?.banner?.image ?? null,
       }
-    : (content?.banner ?? { eyebrow: null, title: params.category ?? "All Products", description: null, image: null });
+    : (content?.banner ?? { eyebrow: null, title: categoryName ?? "All Products", description: null, image: null });
 
-  const activeFilterCount =
-    Object.values(params.facets).reduce((n, values) => n + values.length, 0) +
-    (params.minPrice !== null || params.maxPrice !== null ? 1 : 0);
-  const showFilters = summary.bounds !== null || groups.length > 0;
   const promos = content?.promos ?? [];
 
   const first = results && results.total > 0 ? (params.page - 1) * PAGE_SIZE + 1 : 0;
@@ -75,7 +81,7 @@ export async function ProductListing({
 
   return (
     <div className="page-container flex flex-col gap-7 pt-6 pb-24 leading-[normal]">
-      <Breadcrumb category={activeCategory?.name ?? params.category} />
+      <Breadcrumb category={activeCategory?.name ?? categoryName} search={params.q} />
       <CategoryBanner banner={banner} />
       {categories.length > 0 && (
         <CategoryPills
@@ -87,20 +93,24 @@ export async function ProductListing({
       )}
 
       <div className="flex items-start gap-8">
-        {(showFilters || promos.length > 0) && (
-          <aside aria-label="Filters and offers" className="hidden w-72 shrink-0 flex-col gap-6 lg:flex">
-            {showFilters && <FilterPanel params={params} groups={groups} priceBounds={summary.bounds} />}
-            {promos.map((promo, i) => (
-              <PromoCard key={promo.id} promo={promo} tall={i === 0} />
-            ))}
-          </aside>
-        )}
+        {/* Moves with the page until its end is in view, then stays put (see StickySidebar) */}
+        <StickySidebar
+          label="Filters and offers"
+          className="sticky top-[calc(var(--site-header-height)+16px)] hidden w-72 shrink-0 flex-col gap-6 lg:flex"
+        >
+          <FilterPanel params={params} categories={categories} groups={groups} priceBounds={summary.bounds} />
+          {promos.map((promo, i) => (
+            <PromoCard key={promo.id} promo={promo} tall={i === 0} />
+          ))}
+        </StickySidebar>
 
         <section aria-labelledby="results-heading" className="flex min-w-0 flex-1 flex-col gap-[22px]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="contents lg:flex lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-0.5">
               <h2 id="results-heading" className="font-display text-[28px] font-semibold tracking-[-0.28px]">
-                {results ? `${formatCount(results.total)} ${results.total === 1 ? "product" : "products"}` : "Products"}
+                {results
+                  ? `${formatCount(results.total)} ${results.total === 1 ? "product" : "products"}${params.q ? ` for “${params.q}”` : ""}`
+                  : "Products"}
               </h2>
               {results && results.total > 0 && (
                 <p className="text-[15px]">
@@ -110,9 +120,10 @@ export async function ProductListing({
             </div>
             <ListingControls
               params={params}
+              categories={categories}
               groups={groups}
               priceBounds={summary.bounds}
-              activeFilterCount={activeFilterCount}
+              resultCount={results?.total ?? null}
             />
           </div>
 
@@ -122,6 +133,20 @@ export async function ProductListing({
             <ListingMessage
               title="We couldn’t load products"
               body="Something went wrong on our side. Please refresh the page in a moment."
+            />
+          ) : results.products.length === 0 && params.q ? (
+            <ListingMessage
+              title={`No results for “${params.q}”`}
+              body={
+                hasActiveFilters(params)
+                  ? "Nothing matches this search with these filters. Try removing them, or search for something else."
+                  : "Check the spelling, try a shorter or more general word, or browse all products."
+              }
+              action={
+                hasActiveFilters(params)
+                  ? { href: listingHref(params, CLEARED_FILTERS), label: "Clear filters" }
+                  : { href: listingHref(params, { q: "" }), label: "Browse all products" }
+              }
             />
           ) : results.products.length === 0 ? (
             <ListingMessage
@@ -138,16 +163,10 @@ export async function ProductListing({
               }
             />
           ) : (
-            <ul
-              className={
-                params.view === "list"
-                  ? "grid grid-cols-1 gap-5"
-                  : "grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3"
-              }
-            >
+            <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3">
               {results.products.map((product) => (
                 <li key={product.id}>
-                  <CatalogProductCard product={product} view={params.view} />
+                  <CatalogProductCard product={product} />
                 </li>
               ))}
             </ul>

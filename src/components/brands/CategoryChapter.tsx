@@ -14,7 +14,7 @@ import { formatCount, formatRupees, listingHref, parseListingParams } from "@/li
 /** Product cards per category; the "View all" link covers the rest. */
 const CARDS_PER_CATEGORY = 4;
 
-const shopHref = (name: string) => listingHref(parseListingParams({}), { category: name });
+const shopHref = (name: string) => listingHref(parseListingParams({}), { categories: [name] });
 
 /**
  * One category on the brands page: a large photo panel and its story side by side (alternating sides),
@@ -149,7 +149,7 @@ export function CategoryChapter({
               ))}
             </div>
           ) : (
-            <div className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
+            <div className="relative -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
               {products.map((product) => (
                 <div key={product.id} className="w-[78%] shrink-0 snap-start sm:w-[46%] md:w-auto">
                   <CatalogProductCard product={product} size="compact" />

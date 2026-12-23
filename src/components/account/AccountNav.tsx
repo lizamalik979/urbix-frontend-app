@@ -17,7 +17,7 @@ export function AccountNav() {
   return (
     <nav
       aria-label="My account"
-      className="flex gap-1.5 overflow-x-auto rounded-[22px] border border-sand bg-white p-2 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:p-4"
+      className="relative flex gap-1.5 overflow-x-auto rounded-[22px] border border-sand bg-white p-2 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:p-4"
     >
       <p className="hidden pt-1.5 pb-2 pl-[18px] text-[12px] font-bold tracking-[1.92px] lg:block">MY ACCOUNT</p>
       {ACCOUNT_NAV.map((item) => {

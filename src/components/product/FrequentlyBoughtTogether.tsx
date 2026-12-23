@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Plus, ShoppingCart } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { Fragment, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice, type BundleItem } from "@/lib/product-detail";
@@ -29,7 +29,7 @@ export function FrequentlyBoughtTogether({ items }: { items: BundleItem[] }) {
       <SectionTitle id="bought-together" eyebrow="BETTER TOGETHER" title="Frequently Bought Together" />
 
       <div className="flex flex-col gap-8 rounded-[28px] border border-sand bg-white p-5 drop-shadow-[0px_12px_16px_rgba(20,10,6,0.07)] md:py-7 md:pr-10 md:pl-7 lg:flex-row lg:items-center lg:justify-between">
-        <ul className="flex items-center gap-3 overflow-x-auto pb-1 [scrollbar-width:none] md:gap-5">
+        <ul className="relative flex items-center gap-3 overflow-x-auto pb-1 [scrollbar-width:none] md:gap-5">
           {items.map((item, i) => {
             const checked = selected.has(item.id);
             return (

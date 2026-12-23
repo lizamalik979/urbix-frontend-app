@@ -3,6 +3,8 @@
  *
  * Endpoints used:
  *   GET /api/v1/product/list               products, paging, price bounds, counts, homepage bestsellers (exists)
+ *                                          (filters: minPrice, maxPrice, bestseller, minRating, minDiscount;
+ *                                          search: full-text, best match first when no sort is sent)
  *   GET /api/v1/category?root=true          category pills (exists)
  *   GET /api/v1/content/product-listing     banner, "All Products" thumb, sidebar promos (edited in admin "Shop content")
  *   GET /api/v1/product/facets              filter groups such as Brand or Pack size (to be added)
@@ -18,9 +20,16 @@ import { API_URL } from "./auth-api";
 import { asArray, asNumber, asRecord, asString } from "./json";
 import { parseVariants } from "./variant-api";
 import type { BrandStory, BrandsContent, CategoryShowcase } from "./brands";
+import { productHref } from "./product-detail";
 import {
+  activeSubCategories,
   DEFAULT_PRODUCT_STOCK,
+  listPrice,
   PAGE_SIZE,
+  RELEVANCE_SORT,
+  sellingPrice,
+  startingOptionValue,
+  variantFor,
   type CatalogCategory,
   type CatalogProduct,
   type FacetGroup,
@@ -48,10 +57,17 @@ async function apiGet(path: string): Promise<Envelope | null> {
 export type ProductPage = { products: CatalogProduct[]; total: number; totalPages: number; page: number };
 
 export async function getProducts(params: ListingParams): Promise<ProductPage> {
-  const query = new URLSearchParams({ page: String(params.page), limit: String(PAGE_SIZE), sort: params.sort });
-  if (params.category) query.set("category", params.category);
+  const query = new URLSearchParams({ page: String(params.page), limit: String(PAGE_SIZE) });
+  // With a search and no sort, the API orders by relevance (best match first)
+  if (params.sort !== RELEVANCE_SORT) query.set("sort", params.sort);
+  if (params.q) query.set("search", params.q);
+  for (const category of params.categories) query.append("category", category);
+  for (const sub of activeSubCategories(params)) query.append("subCategory", sub);
   if (params.minPrice !== null) query.set("minPrice", String(params.minPrice));
   if (params.maxPrice !== null) query.set("maxPrice", String(params.maxPrice));
+  if (params.bestseller) query.set("bestseller", "true");
+  if (params.minRating !== null) query.set("minRating", String(params.minRating));
+  if (params.minDiscount !== null) query.set("minDiscount", String(params.minDiscount));
   for (const [key, values] of Object.entries(params.facets)) {
     for (const value of values) query.append(key, value);
   }
@@ -65,6 +81,55 @@ export async function getProducts(params: ListingParams): Promise<ProductPage> {
     totalPages: Math.max(1, asNumber(body?.pagination?.totalPages) ?? Math.ceil(total / PAGE_SIZE)),
     page: params.page,
   };
+}
+
+/** How many products the search box suggests. */
+export const SUGGESTION_LIMIT = 6;
+
+/** A product as the search box lists it: everything is ready to show, so the client needs no catalogue logic. */
+export type SearchSuggestion = {
+  id: string;
+  name: string;
+  category: string;
+  image: string | null;
+  href: string;
+  /** What the shopper pays for the pack a card would sell (the cheapest in stock). */
+  price: number;
+  /** Price before discount, when it is higher than `price`. */
+  was: number | null;
+  /** More than one pack, so `price` is a "from" price. */
+  fromPrice: boolean;
+};
+
+export type SearchSuggestions = { products: SearchSuggestion[]; total: number };
+
+/**
+ * The best matches for a search box query, ranked by the API (relevance: no sort is sent). Cached with the rest of
+ * the catalogue reads, so popular queries are answered without calling the API. Throws when the API fails.
+ */
+export async function getSearchSuggestions(q: string): Promise<SearchSuggestions> {
+  const query = new URLSearchParams({ page: "1", limit: String(SUGGESTION_LIMIT), search: q });
+  const body = await apiGet(`/product/list?${query}`);
+  const products = asArray(body?.data)
+    .map(normalizeProduct)
+    .filter((p) => p !== null)
+    .map((product): SearchSuggestion => {
+      const option = startingOptionValue(product);
+      const variant = variantFor(product, option);
+      const price = sellingPrice(product, option);
+      const was = listPrice(product, option);
+      return {
+        id: product.id,
+        name: product.name,
+        category: product.category,
+        image: variant?.image ?? product.image,
+        href: productHref(product.id, variant?.label),
+        price,
+        was: was > price ? was : null,
+        fromPrice: (product.option?.values.length ?? 0) > 1,
+      };
+    });
+  return { products, total: asNumber(body?.pagination?.total) ?? products.length };
 }
 
 /**
@@ -201,6 +266,13 @@ async function getRootCategories(): Promise<CatalogCategory[]> {
         description: asString(c.description),
         image: asString(c.image),
         productCount: asNumber(c.productCount),
+        subCategories: asArray(c.subCategories)
+          .map((raw) => {
+            const sub = asRecord(raw);
+            const subName = asString(sub?.name);
+            return subName ? { name: subName, slug: asString(sub?.slug) ?? subName } : null;
+          })
+          .filter((sub) => sub !== null),
       };
     })
     .filter((c) => c !== null);

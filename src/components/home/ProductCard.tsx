@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, ShoppingCart, Star } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import type { Product } from "@/lib/home-content";

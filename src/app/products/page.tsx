@@ -5,16 +5,19 @@ import { QuickDeliveryAndNewsletter } from "@/components/home/QuickDeliveryAndNe
 import { SpiceBanner } from "@/components/home/SpiceBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { parseListingParams } from "@/lib/catalog";
+import { parseListingParams, singleCategory } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "All Products — URBIX",
 };
 
-/** The site header with the chosen category highlighted. Reads `searchParams`, so render it inside <Suspense>. */
+/**
+ * The site header with the chosen category highlighted and the search in its box. Reads `searchParams`, so render it
+ * inside <Suspense>.
+ */
 async function ListingHeader({ searchParams }: Pick<PageProps<"/products">, "searchParams">) {
-  const { category } = parseListingParams(await searchParams);
-  return <SiteHeader active={category ?? ""} />;
+  const params = parseListingParams(await searchParams);
+  return <SiteHeader active={singleCategory(params) ?? ""} query={params.q} />;
 }
 
 export default function ProductsPage({ searchParams }: PageProps<"/products">) {

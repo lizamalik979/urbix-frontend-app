@@ -1,5 +1,5 @@
 import { Package, Star } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatTimestamp, isAwaitingPayment, orderHref, stageLabel } from "@/lib/account";

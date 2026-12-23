@@ -126,7 +126,7 @@ function CategoryIndex({ showcases }: { showcases: CategoryShowcase[] }) {
   return (
     <nav aria-label="Categories on this page" className="pt-12 lg:pt-16">
       <ul
-        className={`-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${cols}`}
+        className={`relative -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${cols}`}
       >
         {showcases.map(({ category, total }, i) => (
           <li key={category.id} className="w-[232px] shrink-0 snap-start lg:w-auto">

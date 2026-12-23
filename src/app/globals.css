@@ -38,10 +38,14 @@
 
 html {
   scroll-behavior: smooth;
+  /* Height of the sticky SiteHeader (announcement bar 40 + main row 84 + its border 1 + nav 52): what sticks below it
+     (the listing's filters) offsets by this. Update it with the header. */
+  --site-header-height: 177px;
 }
 
-/* The page behind the open cart drawer doesn't scroll. */
-html:has(dialog[data-cart-drawer][open]) {
+/* The page behind the open cart drawer or filter sheet doesn't scroll. */
+html:has(dialog[data-cart-drawer][open]),
+html:has(dialog[data-filter-sheet][open]) {
   overflow: hidden;
 }
 

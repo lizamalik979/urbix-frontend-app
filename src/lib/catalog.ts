@@ -62,6 +62,8 @@ export type CatalogCategory = {
   description: string | null;
   image: string | null;
   productCount: number | null;
+  /** The admin's sub-categories of this category, in the API's order. */
+  subCategories: { name: string; slug: string }[];
 };
 
 export type FacetOption = { value: string; label: string; count: number | null };
@@ -110,22 +112,70 @@ export const SORT_OPTIONS = [
 
 export const DEFAULT_SORT = "newest";
 
+/**
+ * Best match first: only while searching, and then the default. The API ranks a search by relevance when no sort is
+ * sent, so this value is never sent to it.
+ */
+export const RELEVANCE_SORT = "relevance";
+
+const RELEVANCE_OPTION = { value: RELEVANCE_SORT, label: "Best match" } as const;
+
+/** The sorts offered for these params: "Best match" first while searching. */
+export function sortOptions(params: Pick<ListingParams, "q">): readonly { value: string; label: string }[] {
+  return params.q ? [RELEVANCE_OPTION, ...SORT_OPTIONS] : SORT_OPTIONS;
+}
+
+/** The sort used when none is chosen: best match while searching, otherwise newest. */
+export function defaultSortFor(params: Pick<ListingParams, "q">): string {
+  return params.q ? RELEVANCE_SORT : DEFAULT_SORT;
+}
+
+/* ---------------------------------------------------------------- search */
+
+/** The API searches at most this many characters of a query. */
+export const MAX_QUERY_LENGTH = 100;
+
+/** Shorter queries don't fetch suggestions: one letter matches most of the catalogue. */
+export const MIN_SUGGEST_LENGTH = 2;
+
+/** A query as searched: inner spaces collapsed, trimmed, at most MAX_QUERY_LENGTH characters. */
+export function cleanQuery(value: string): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH).trim();
+}
+
+/** The listing searched for `query`, every filter and the sort left at their defaults. */
+export function searchHref(query: string): string {
+  const q = cleanQuery(query);
+  return q ? `${LISTING_PATH}?${new URLSearchParams({ q })}` : LISTING_PATH;
+}
+
 export type ListingView = "grid" | "list";
 
 export type ListingParams = {
-  category: string | null;
+  /** What the shopper searched for, cleaned (see cleanQuery); "" when not searching. */
+  q: string;
+  /** Category names; one is a category page (its banner and breadcrumb), several are a filter across them. */
+  categories: string[];
+  /** Sub-category names; only applied while exactly one category is chosen. */
+  subCategories: string[];
   minPrice: number | null;
   maxPrice: number | null;
   sort: string;
   page: number;
-  view: ListingView;
+  /** Only the admin's bestsellers. */
+  bestseller: boolean;
+  /** Average rating at least this many stars (1–4). */
+  minRating: number | null;
+  /** On sale by at least this many percent; ANY_DISCOUNT means anything on sale. */
+  minDiscount: number | null;
   /** Facet filters from the API's facet groups, keyed by group key (e.g. brand → ["URBIX"]). */
   facets: Record<string, string[]>;
 };
 
 export const LISTING_PATH = "/products";
 
-const RESERVED_KEYS = new Set(["category", "minPrice", "maxPrice", "sort", "page", "view"]);
+// "view" is no longer used (the listing is grid-only) but stays reserved, so old ?view=list links aren't read as a facet
+const RESERVED_KEYS = new Set(["q", "category", "sub", "minPrice", "maxPrice", "sort", "page", "view", "bestseller", "rating", "discount"]);
 const FACET_KEY = /^[a-zA-Z][\w-]{0,39}$/;
 const MAX_FACET_KEYS = 10;
 const MAX_FACET_VALUES = 20;
@@ -144,6 +194,14 @@ export function parseListingParams(raw: RawSearchParams): ListingParams {
     return Number.isFinite(n) && n >= 0 ? n : null;
   };
 
+  // One key per value (?category=A&category=B), so names may contain commas
+  const all = (key: string) => {
+    const value = raw[key];
+    const values = (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((v) => v.trim()).filter(Boolean);
+    return [...new Set(values)].slice(0, MAX_FACET_VALUES);
+  };
+
+  const q = cleanQuery(first("q") ?? "");
   const sort = first("sort");
   const page = Math.floor(Number(first("page")));
 
@@ -159,12 +217,16 @@ export function parseListingParams(raw: RawSearchParams): ListingParams {
   }
 
   return {
-    category: first("category"),
+    q,
+    categories: all("category"),
+    subCategories: all("sub"),
     minPrice: price("minPrice"),
     maxPrice: price("maxPrice"),
-    sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as string) : DEFAULT_SORT,
+    sort: sortOptions({ q }).some((o) => o.value === sort) ? (sort as string) : defaultSortFor({ q }),
     page: Number.isFinite(page) && page > 1 ? page : 1,
-    view: first("view") === "list" ? "list" : "grid",
+    bestseller: first("bestseller") === "1" || first("bestseller") === "true",
+    minRating: wholeNumberIn(first("rating"), 1, 4),
+    minDiscount: wholeNumberIn(first("discount"), ANY_DISCOUNT, 90),
     facets,
   };
 }
@@ -174,30 +236,119 @@ export function listingHref(params: ListingParams, changes: Partial<ListingParam
   const next: ListingParams = { ...params, page: 1, ...changes };
   const query = new URLSearchParams();
 
-  if (next.category) query.set("category", next.category);
+  if (next.q) query.set("q", next.q);
+  for (const category of next.categories) query.append("category", category);
+  if (next.categories.length === 1) {
+    for (const sub of next.subCategories) query.append("sub", sub);
+  }
   for (const [key, values] of Object.entries(next.facets)) {
     for (const value of values) query.append(key, value);
   }
   if (next.minPrice !== null) query.set("minPrice", String(next.minPrice));
   if (next.maxPrice !== null) query.set("maxPrice", String(next.maxPrice));
-  if (next.sort !== DEFAULT_SORT) query.set("sort", next.sort);
-  if (next.view !== "grid") query.set("view", next.view);
+  if (next.bestseller) query.set("bestseller", "1");
+  if (next.minRating !== null) query.set("rating", String(next.minRating));
+  if (next.minDiscount !== null) query.set("discount", String(next.minDiscount));
+  // A sort that isn't offered for the new params (Best match once the search is cleared) falls back to the default
+  if (next.sort !== defaultSortFor(next) && sortOptions(next).some((o) => o.value === next.sort)) {
+    query.set("sort", next.sort);
+  }
   if (next.page > 1) query.set("page", String(next.page));
 
   const search = query.toString();
   return search ? `${LISTING_PATH}?${search}` : LISTING_PATH;
 }
 
-/** Filters a shopper can clear (category, sort and view are navigation, not filters). */
-export function hasActiveFilters(params: ListingParams): boolean {
+/** The one chosen category, when exactly one is: the page is then that category's page. */
+export function singleCategory(params: ListingParams): string | null {
+  return params.categories.length === 1 ? params.categories[0] : null;
+}
+
+/** Sub-categories in effect: they only apply within a single category. */
+export function activeSubCategories(params: ListingParams): string[] {
+  return params.categories.length === 1 ? params.subCategories : [];
+}
+
+/** How many filters are on: each category, sub-category and facet value counts, the price range counts once. */
+export function countActiveFilters(params: ListingParams): number {
   return (
-    params.minPrice !== null ||
-    params.maxPrice !== null ||
-    Object.values(params.facets).some((values) => values.length > 0)
+    params.categories.length +
+    activeSubCategories(params).length +
+    Object.values(params.facets).reduce((n, values) => n + values.length, 0) +
+    (params.minPrice !== null || params.maxPrice !== null ? 1 : 0) +
+    (params.bestseller ? 1 : 0) +
+    (params.minRating !== null ? 1 : 0) +
+    (params.minDiscount !== null ? 1 : 0)
   );
 }
 
-export const CLEARED_FILTERS = { minPrice: null, maxPrice: null, facets: {} } satisfies Partial<ListingParams>;
+/** Filters a shopper can clear (sort and page aren't filters). */
+export function hasActiveFilters(params: ListingParams): boolean {
+  return countActiveFilters(params) > 0;
+}
+
+export const CLEARED_FILTERS = {
+  categories: [],
+  subCategories: [],
+  minPrice: null,
+  maxPrice: null,
+  bestseller: false,
+  minRating: null,
+  minDiscount: null,
+  facets: {},
+} satisfies Partial<ListingParams>;
+
+/* ------------------------------------------------------- filter choices */
+
+/** "4★ & up" and so on. */
+export const RATING_CHOICES = [4, 3, 2] as const;
+
+/** "10% off or more" and so on. */
+export const DISCOUNT_CHOICES = [10, 25, 50] as const;
+
+/** minDiscount for "On sale": any discount at all. */
+export const ANY_DISCOUNT = 1;
+
+export const ratingLabel = (stars: number) => `${stars}★ & up`;
+
+export const discountLabel = (percent: number) =>
+  percent <= ANY_DISCOUNT ? "On sale" : `${percent}% off or more`;
+
+export type PricePreset = { min: number | null; max: number | null; label: string };
+
+/**
+ * Quick price ranges for the catalogue's price bounds, on the 1-2-5 retail ladder (₹100, ₹200, ₹500, ₹1,000…), so a
+ * few expensive products don't push nearly everything into the first range: e.g. "Up to ₹100", "₹100 – ₹200", …,
+ * "₹1,000 & above". At most five ranges; empty when no ladder step falls inside the bounds.
+ */
+export function pricePresets(bounds: PriceBounds): PricePreset[] {
+  const ladder: number[] = [];
+  for (let magnitude = 1; magnitude < bounds.max; magnitude *= 10) {
+    for (const m of [1, 2, 5]) {
+      const step = m * magnitude;
+      if (step > bounds.min && step < bounds.max) ladder.push(step);
+    }
+  }
+  // The top of the ladder, where the choices are worth making
+  const breaks = ladder.slice(-4);
+  if (breaks.length === 0) return [];
+
+  return [
+    { min: null, max: breaks[0], label: `Up to ${formatRupees(breaks[0])}` },
+    ...breaks.slice(1).map((b, i) => ({
+      min: breaks[i],
+      max: b,
+      label: `${formatRupees(breaks[i])} – ${formatRupees(b)}`,
+    })),
+    { min: breaks.at(-1)!, max: null, label: `${formatRupees(breaks.at(-1)!)} & above` },
+  ];
+}
+
+function wholeNumberIn(value: string | null, min: number, max: number): number | null {
+  if (value === null) return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
 
 /* ---------------------------------------------------------------- pricing */
 

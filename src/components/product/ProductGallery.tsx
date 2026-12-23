@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Heart, Package, Star } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { useState } from "react";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { useVariantSelection } from "./VariantSelection";

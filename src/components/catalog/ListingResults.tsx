@@ -3,8 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   CLEARED_FILTERS,
+  activeSubCategories,
+  discountLabel,
   formatRupees,
   listingHref,
+  ratingLabel,
   type FacetGroup,
   type ListingParams,
   type ListingPromo,
@@ -50,7 +53,46 @@ export function AppliedFilters({
   groups: FacetGroup[];
   bounds: PriceBounds | null;
 }) {
-  const chips: { key: string; label: string; href: string }[] = [];
+  const chips: { key: string; label: string; href: string; removeLabel?: string }[] = [];
+
+  if (params.q) {
+    chips.push({
+      key: "search",
+      label: `“${params.q}”`,
+      href: listingHref(params, { q: "" }),
+      removeLabel: `Remove search: ${params.q}`,
+    });
+  }
+
+  for (const category of params.categories) {
+    chips.push({
+      key: `category:${category}`,
+      label: category,
+      href: listingHref(params, { categories: params.categories.filter((c) => c !== category), subCategories: [] }),
+    });
+  }
+  const subs = activeSubCategories(params);
+  for (const sub of subs) {
+    chips.push({
+      key: `sub:${sub}`,
+      label: sub,
+      href: listingHref(params, { subCategories: subs.filter((s) => s !== sub) }),
+    });
+  }
+
+  if (params.bestseller) {
+    chips.push({ key: "bestseller", label: "Bestsellers", href: listingHref(params, { bestseller: false }) });
+  }
+  if (params.minDiscount !== null) {
+    chips.push({
+      key: "discount",
+      label: discountLabel(params.minDiscount),
+      href: listingHref(params, { minDiscount: null }),
+    });
+  }
+  if (params.minRating !== null) {
+    chips.push({ key: "rating", label: ratingLabel(params.minRating), href: listingHref(params, { minRating: null }) });
+  }
 
   for (const [key, values] of Object.entries(params.facets)) {
     const group = groups.find((g) => g.key === key);
@@ -83,7 +125,7 @@ export function AppliedFilters({
           key={chip.key}
           href={chip.href}
           scroll={false}
-          aria-label={`Remove filter: ${chip.label}`}
+          aria-label={chip.removeLabel ?? `Remove filter: ${chip.label}`}
           className="flex items-center gap-2 rounded-full bg-sand py-2 pr-3 pl-4 text-sm font-semibold transition-colors hover:bg-[#ead0bb]"
         >
           {chip.label}
@@ -91,7 +133,7 @@ export function AppliedFilters({
         </Link>
       ))}
       <Link
-        href={listingHref(params, CLEARED_FILTERS)}
+        href={listingHref(params, { ...CLEARED_FILTERS, q: "" })}
         scroll={false}
         className="text-sm font-semibold text-rust hover:underline"
       >

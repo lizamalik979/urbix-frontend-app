@@ -1,89 +1,70 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, Menu, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { useId, useRef } from "react";
 import {
-  SORT_OPTIONS,
+  countActiveFilters,
+  formatCount,
+  sortOptions,
+  type CatalogCategory,
   type FacetGroup,
   type ListingParams,
-  type ListingView,
   type PriceBounds,
 } from "@/lib/catalog";
 import { FilterPanel } from "./FilterPanel";
 import { useListingNavigation } from "./useListingNavigation";
 
-const views: { value: ListingView; label: string; Icon: typeof LayoutGrid }[] = [
-  { value: "grid", label: "Grid view", Icon: LayoutGrid },
-  { value: "list", label: "List view", Icon: Menu },
-];
-
 export function ListingControls({
   params: serverParams,
+  categories,
   groups,
   priceBounds,
-  activeFilterCount,
+  resultCount,
 }: {
   params: ListingParams;
+  categories: CatalogCategory[];
   groups: FacetGroup[];
   priceBounds: PriceBounds | null;
-  activeFilterCount: number;
+  /** Products matching the current filters; null when the list failed to load. */
+  resultCount: number | null;
 }) {
   const { params, update } = useListingNavigation(serverParams);
   const sortId = useId();
-  const showFilters = priceBounds !== null || groups.length > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {showFilters && (
-        <MobileFilters
-          params={serverParams}
-          groups={groups}
-          priceBounds={priceBounds}
-          activeFilterCount={activeFilterCount}
-        />
-      )}
+    // Below lg (no sidebar) this bar sticks under the site header, edge to edge, so filters and sort stay in reach
+    <div className="flex flex-wrap items-center justify-between gap-3 max-lg:sticky max-lg:top-(--site-header-height) max-lg:z-30 max-lg:-mx-5 max-lg:border-b max-lg:border-sand max-lg:bg-white/95 max-lg:px-5 max-lg:py-3 max-lg:backdrop-blur md:max-lg:-mx-8 md:max-lg:px-8">
+      <MobileFilters
+        params={serverParams}
+        categories={categories}
+        groups={groups}
+        priceBounds={priceBounds}
+        resultCount={resultCount}
+      />
 
-      <label htmlFor={sortId} className="hidden text-[15px] sm:block">
-        Sort by
-      </label>
-      <div className="relative">
-        <select
-          id={sortId}
-          value={params.sort}
-          onChange={(e) => update({ sort: e.target.value })}
-          className="h-[46px] cursor-pointer appearance-none rounded-full border border-sand bg-white pr-12 pl-5 text-[15px] font-semibold focus:border-rust focus:outline-none"
-        >
-          {SORT_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          size={18}
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2"
-        />
-      </div>
-
-      <div role="group" aria-label="Layout" className="hidden gap-0.5 sm:flex rounded-full border border-sand bg-white p-1">
-        {views.map(({ value, label, Icon }) => {
-          const active = params.view === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-label={label}
-              aria-pressed={active}
-              onClick={() => update({ view: value, page: params.page })}
-              className={`flex size-[38px] items-center justify-center rounded-full transition-colors ${
-                active ? "bg-rust text-white" : "hover:bg-ivory"
-              }`}
-            >
-              <Icon size={18} />
-            </button>
-          );
-        })}
+      <div className="flex items-center gap-3 max-lg:ml-auto">
+        <label htmlFor={sortId} className="hidden text-[15px] sm:block">
+          Sort by
+        </label>
+        <div className="relative">
+          <select
+            id={sortId}
+            value={params.sort}
+            onChange={(e) => update({ sort: e.target.value })}
+            className="h-[46px] cursor-pointer appearance-none rounded-full border border-sand bg-white pr-11 pl-5 text-[15px] sm:pr-12 font-semibold focus:border-rust focus:outline-none"
+          >
+            {sortOptions(params).map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2"
+          />
+        </div>
       </div>
     </div>
   );
@@ -92,16 +73,20 @@ export function ListingControls({
 /** Below the lg breakpoint the sidebar is hidden; the same filters open in a sheet. */
 function MobileFilters({
   params,
+  categories,
   groups,
   priceBounds,
-  activeFilterCount,
+  resultCount,
 }: {
   params: ListingParams;
+  categories: CatalogCategory[];
   groups: FacetGroup[];
   priceBounds: PriceBounds | null;
-  activeFilterCount: number;
+  resultCount: number | null;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const activeFilterCount = countActiveFilters(params);
+  const close = () => dialogRef.current?.close();
 
   return (
     <>
@@ -115,29 +100,51 @@ function MobileFilters({
         {activeFilterCount > 0 && (
           <span className="flex size-5 items-center justify-center rounded-full bg-rust text-xs text-white">
             {activeFilterCount}
+            <span className="sr-only"> applied</span>
           </span>
         )}
       </button>
 
       <dialog
         ref={dialogRef}
+        data-filter-sheet
         aria-label="Filters"
         onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
+          if (e.target === e.currentTarget) close();
         }}
-        className="m-0 ml-auto h-full max-h-none w-full max-w-sm overflow-y-auto bg-ivory p-4 backdrop:bg-espresso/40 lg:hidden"
+        className="m-0 ml-auto h-full max-h-none w-full max-w-sm bg-ivory p-0 backdrop:bg-espresso/40 lg:hidden"
       >
-        <div className="mb-3 flex justify-end">
-          <button
-            type="button"
-            aria-label="Close filters"
-            onClick={() => dialogRef.current?.close()}
-            className="flex size-10 items-center justify-center rounded-full bg-white"
-          >
-            <X size={20} />
-          </button>
+        <div className="flex h-full flex-col">
+          <div className="flex-1 overflow-y-auto p-4">
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                aria-label="Close filters"
+                onClick={close}
+                className="flex size-10 items-center justify-center rounded-full bg-white"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <FilterPanel
+              params={params}
+              categories={categories}
+              groups={groups}
+              priceBounds={priceBounds}
+            />
+          </div>
+          <div className="border-t border-sand bg-white p-4">
+            <button
+              type="button"
+              onClick={close}
+              className="h-[50px] w-full rounded-full bg-rust text-[15px] font-semibold text-white transition-colors hover:bg-brown"
+            >
+              {resultCount === null
+                ? "Show products"
+                : `Show ${formatCount(resultCount)} ${resultCount === 1 ? "product" : "products"}`}
+            </button>
+          </div>
         </div>
-        <FilterPanel params={params} groups={groups} priceBounds={priceBounds} />
       </dialog>
     </>
   );

@@ -77,7 +77,7 @@ export function OrderProgress({ order }: { order: OrderSummary }) {
   ];
 
   return (
-    <ol aria-label="Order progress" className="flex items-start gap-2 overflow-x-auto [scrollbar-width:none]">
+    <ol aria-label="Order progress" className="relative flex items-start gap-2 overflow-x-auto [scrollbar-width:none]">
       {ORDER_STEPS.map((step, i) => {
         const done = i <= reached;
         return (
