@@ -141,12 +141,14 @@ export function HeroCarousel() {
                     {slide.primary}
                     <ArrowRight size={18} strokeWidth={2.4} className="shrink-0" />
                   </Link>
-                  <a
-                    href="#"
-                    className={`flex h-12 items-center rounded-full border-[1.5px] px-6 text-base font-semibold transition-colors md:h-14 md:px-7 md:text-[17px] ${styles.secondary}`}
-                  >
-                    {slide.secondary}
-                  </a>
+                  {slide.secondary && (
+                    <Link
+                      href={slide.secondaryHref ?? "#"}
+                      className={`flex h-12 items-center rounded-full border-[1.5px] px-6 text-base font-semibold transition-colors md:h-14 md:px-7 md:text-[17px] ${styles.secondary}`}
+                    >
+                      {slide.secondary}
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

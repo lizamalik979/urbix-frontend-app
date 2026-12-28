@@ -4,7 +4,10 @@ import { LISTING_PATH } from "@/lib/catalog";
 import { ProductSlider } from "./ProductSlider";
 
 type ProductSectionProps = {
+  /** The heading's id (labels the section). */
   id: string;
+  /** In-page anchor for the whole section, so links like `#bestsellers` land on it below the sticky header. */
+  anchor?: string;
   eyebrow: string;
   eyebrowGap?: number;
   title: string;
@@ -25,6 +28,7 @@ const GRID_COLUMNS = {
 
 export function ProductSection({
   id,
+  anchor,
   eyebrow,
   eyebrowGap,
   title,
@@ -35,7 +39,11 @@ export function ProductSection({
   children,
 }: ProductSectionProps) {
   return (
-    <section aria-labelledby={id} className="page-container flex flex-col gap-9 py-20">
+    <section
+      id={anchor}
+      aria-labelledby={id}
+      className="page-container flex scroll-mt-[190px] flex-col gap-9 py-20"
+    >
       <SectionHeading
         id={id}
         eyebrow={eyebrow}
