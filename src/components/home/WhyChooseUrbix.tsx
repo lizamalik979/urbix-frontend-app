@@ -1,5 +1,7 @@
 import { ArrowRight, Cog, FlaskConical, Leaf, ShieldCheck } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { ABOUT_PATH } from "@/lib/about";
 
 const steps = [
   {
@@ -32,7 +34,8 @@ const steps = [
   },
 ];
 
-export function WhyChooseUrbix() {
+/** `showLink`: the "Learn More" button to the About Us page, which turns it off on itself. */
+export function WhyChooseUrbix({ showLink = true }: { showLink?: boolean }) {
   return (
     <section
       aria-labelledby="why-urbix"
@@ -79,13 +82,15 @@ export function WhyChooseUrbix() {
             <br />
             you deserve the best.
           </p>
-          <a
-            href="#"
-            className="mt-6 flex w-[218px] items-center justify-between rounded-full bg-rust py-3.5 pr-[43px] pl-[45px] text-[17px] font-semibold text-white shadow-[0px_8px_20px_0px_rgba(117,52,21,0.25)] transition-colors hover:bg-brown"
-          >
-            Learn More
-            <ArrowRight size={20} className="shrink-0" />
-          </a>
+          {showLink && (
+            <Link
+              href={ABOUT_PATH}
+              className="mt-6 flex w-[218px] items-center justify-between rounded-full bg-rust py-3.5 pr-[43px] pl-[45px] text-[17px] font-semibold text-white shadow-[0px_8px_20px_0px_rgba(117,52,21,0.25)] transition-colors hover:bg-brown"
+            >
+              Learn More
+              <ArrowRight size={20} className="shrink-0" />
+            </Link>
+          )}
         </div>
 
         <ol className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:mt-[51px] xl:mr-[23px] xl:ml-10 xl:flex xl:h-[300px] xl:max-w-[828px] xl:flex-1 xl:self-start">

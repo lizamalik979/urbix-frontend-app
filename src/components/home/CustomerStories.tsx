@@ -1,6 +1,9 @@
-import { ArrowRight, Leaf, ShieldCheck, Star, UsersRound } from "lucide-react";
+import { ArrowRight, Leaf, ShieldCheck, UsersRound } from "lucide-react";
 import Image from "next/image";
-import { testimonials } from "@/lib/home-content";
+import Link from "next/link";
+import { RatingStars } from "@/components/product/RatingStars";
+import { getFeaturedReviews } from "@/lib/catalog-api";
+import { formatCount } from "@/lib/product-detail";
 import { TestimonialsCarousel } from "./TestimonialsCarousel";
 
 const trustPoints = [
@@ -9,7 +12,14 @@ const trustPoints = [
   { Icon: Leaf, lines: ["A Healthier Choice", "for Your Family"] },
 ];
 
-export function CustomerStories() {
+/** How many reviews the carousel cycles through. */
+const REVIEW_COUNT = 10;
+
+/** The top 4 and 5 star customer reviews approved in the admin panel. Left out while there are none (or the API is unreachable). */
+export async function CustomerStories() {
+  const { reviews, average, total } = await getFeaturedReviews(REVIEW_COUNT);
+  if (reviews.length === 0) return null;
+
   return (
     <section
       aria-labelledby="customer-stories"
@@ -45,25 +55,25 @@ export function CustomerStories() {
             see why families across India trust URBIX.
           </p>
           <div className="mt-[26px] flex items-center gap-3 rounded-full bg-white/70 px-[22px] py-3 shadow-[0px_6px_18px_0px_rgba(102,77,26,0.08)]">
-            <div className="flex gap-[3px]" role="img" aria-label="Rated 4.8 out of 5">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} size={20} className="fill-amber text-amber" />
-              ))}
+            <div role="img" aria-label={`Rated ${average} out of 5`}>
+              <RatingStars rating={average} size={20} gap={3} />
             </div>
             <p className="font-display font-semibold" aria-hidden>
-              <span className="text-[22px]">4.8</span>
+              <span className="text-[22px]">{average}</span>
               <span className="text-[15px]">/5</span>
             </p>
             <span aria-hidden className="h-[22px] w-px bg-brown" />
-            <p className="text-[13px] font-medium">from 10,000+ reviews</p>
+            <p className="text-[13px] font-medium">
+              from {formatCount(total)} {total === 1 ? "review" : "reviews"}
+            </p>
           </div>
-          <a
-            href="#"
+          <Link
+            href={reviews[0].product.href}
             className="mt-7 flex items-center gap-3 rounded-full bg-rust py-[15px] pr-7 pl-[30px] text-[17px] font-semibold text-white shadow-[0px_8px_20px_0px_rgba(117,52,21,0.25)] transition-colors hover:bg-brown"
           >
             Read More Reviews
             <ArrowRight size={20} className="shrink-0" />
-          </a>
+          </Link>
         </div>
 
         {/* Decorative accent strokes beside the carousel */}
@@ -77,7 +87,7 @@ export function CustomerStories() {
         />
 
         <div className="wide:absolute wide:top-[90px] wide:left-[384px]">
-          <TestimonialsCarousel items={testimonials} />
+          <TestimonialsCarousel items={reviews} />
         </div>
 
         {/* Phones: a stacked list. Tablets up: one row of equal columns split by rules. */}

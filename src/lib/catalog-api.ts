@@ -7,20 +7,24 @@
  *                                          search: full-text, best match first when no sort is sent)
  *   GET /api/v1/category?root=true          category pills (exists)
  *   GET /api/v1/content/product-listing     banner, "All Products" thumb, sidebar promos (edited in admin "Shop content")
+ *   GET /api/v1/review/featured             homepage customer reviews: approved 4-5 star ones, best first (exists)
  *   GET /api/v1/product/facets              filter groups such as Brand or Pack size (to be added)
  *   GET /api/v1/content/brands              "Our Brands" page hero and brand stories (to be added)
+ *   GET /api/v1/content/about               "About Us" page hero, story, figures and values (to be added)
  *   POST /api/v1/product/single { productId } one product, for account pages ("Buy it again")
  *
- * The last two are optional: while the API answers 404 for them, the page simply leaves those parts out.
- * Their expected response shapes are documented on `normalizeContent` and `normalizeFacets` below.
+ * The ones "to be added" are optional: while the API answers 404 for them, the page simply leaves those parts out.
+ * Their expected response shapes are documented on `getBrandsContent`, `getAboutContent` and `getFacets` below.
  */
 
 import { cacheLife, cacheTag } from "next/cache";
 import { API_URL } from "./auth-api";
 import { asArray, asNumber, asRecord, asString } from "./json";
 import { parseVariants } from "./variant-api";
+import type { AboutContent } from "./about";
 import type { BrandStory, BrandsContent, CategoryShowcase } from "./brands";
 import { productHref } from "./product-detail";
+import type { FeaturedReviews } from "./reviews";
 import {
   activeSubCategories,
   DEFAULT_PRODUCT_STOCK,
@@ -150,6 +154,44 @@ export async function getLatestProducts(limit = 10): Promise<CatalogProduct[]> {
   const query = new URLSearchParams({ page: "1", limit: String(limit), sort: "newest" });
   const body = await apiGet(`/product/list?${query}`).catch(() => null);
   return asArray(body?.data).map(normalizeProduct).filter((p) => p !== null);
+}
+
+/**
+ * The homepage's "What Our Customers Say": the best 4 and 5 star reviews approved in the admin
+ * panel (the API picks them), and the overall rating.
+ * Like the bestsellers, failures come back as an empty list so the homepage still renders.
+ */
+export async function getFeaturedReviews(limit: number): Promise<FeaturedReviews> {
+  const body = await apiGet(`/review/featured?limit=${limit}`).catch((error: unknown) => {
+    console.error("[home] reviews failed to load:", error);
+    return null;
+  });
+  const data = asRecord(body?.data);
+  const stats = asRecord(data?.stats);
+  const reviews = asArray(data?.reviews)
+    .map((raw) => {
+      const r = asRecord(raw);
+      const product = asRecord(r?.product);
+      const id = asString(r?._id);
+      const rating = asNumber(r?.rating);
+      const comment = asString(r?.comment);
+      const productId = asString(product?._id);
+      const productName = asString(product?.name);
+      if (!id || rating === null || !comment || !productId || !productName) return null;
+      return {
+        id,
+        name: asString(r?.userName) ?? "Customer",
+        rating,
+        comment,
+        product: {
+          name: productName,
+          image: asString(product?.image) ?? asString(asRecord(product?.image)?.src),
+          href: `${productHref(productId)}#reviews`,
+        },
+      };
+    })
+    .filter((r) => r !== null);
+  return { reviews, average: asNumber(stats?.averageRating) ?? 0, total: asNumber(stats?.totalReviews) ?? 0 };
 }
 
 /** Cheapest and dearest product prices, for the price slider, plus how many products there are. */
@@ -376,6 +418,60 @@ export async function getBrandsContent(): Promise<BrandsContent | null> {
         };
       })
       .filter((b) => b !== null),
+  };
+}
+
+/* ------------------------------------------------------------ about page */
+
+/**
+ * Admin-managed copy for the "About Us" page. Expected `data`:
+ *   {
+ *     hero?: { eyebrow?: string, title: string, description?: string, image?: string },
+ *     story?: { title: string, body: string (paragraphs split by a blank line), image?: string },
+ *     stats?: [{ value: string, label: string }],
+ *     values?: [{ title: string, description?: string }]
+ *   }
+ * Images must be on the admin media host (next.config.ts remotePatterns).
+ */
+export async function getAboutContent(): Promise<AboutContent | null> {
+  const body = await apiGet("/content/about");
+  const data = asRecord(body?.data);
+  if (!data) return null;
+
+  const hero = asRecord(data.hero);
+  const heroTitle = asString(hero?.title);
+  const story = asRecord(data.story);
+  const storyTitle = asString(story?.title);
+  const paragraphs = (asString(story?.body) ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  return {
+    hero: heroTitle
+      ? {
+          eyebrow: asString(hero?.eyebrow),
+          title: heroTitle,
+          description: asString(hero?.description),
+          image: asString(hero?.image),
+        }
+      : null,
+    story: storyTitle && paragraphs.length > 0 ? { title: storyTitle, paragraphs, image: asString(story?.image) } : null,
+    stats: asArray(data.stats)
+      .map((raw) => {
+        const s = asRecord(raw);
+        const value = asString(s?.value);
+        const label = asString(s?.label);
+        return value && label ? { value, label } : null;
+      })
+      .filter((s) => s !== null),
+    values: asArray(data.values)
+      .map((raw) => {
+        const v = asRecord(raw);
+        const title = asString(v?.title);
+        return title ? { title, description: asString(v?.description) } : null;
+      })
+      .filter((v) => v !== null),
   };
 }
 
