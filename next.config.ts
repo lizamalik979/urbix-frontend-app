@@ -1,12 +1,20 @@
 import type { NextConfig } from "next";
 
+/** Reads a required environment variable. There are no fallbacks: set it in .env.local or on the host. */
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} is not set. Add it to .env.local, or to the host's environment variables.`);
+  return value;
+}
+
 /**
  * Public URL of the folder the backend uploads admin images to (the backend's MEDIA_PUBLIC_URL).
  * Set MEDIA_PUBLIC_URL here too when the media host changes, e.g. when the site moves off the Hostinger preview domain.
  */
-const mediaPublicUrl = (
-  process.env.MEDIA_PUBLIC_URL ?? "https://avid-snow-dinosaur-83.hostingersite.com/uploads/products"
-).replace(/\/+$/, "");
+const mediaPublicUrl = requireEnv("MEDIA_PUBLIC_URL").replace(/\/+$/, "");
+
+// Checked here too, so a missing API address stops the build or dev server at startup.
+requireEnv("NEXT_PUBLIC_API_URL");
 
 const nextConfig: NextConfig = {
   /* config options here */

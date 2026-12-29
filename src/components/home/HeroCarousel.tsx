@@ -135,7 +135,7 @@ export function HeroCarousel() {
                 </p>
                 <div className="flex flex-wrap gap-3.5">
                   <Link
-                    href={LISTING_PATH}
+                    href={slide.primaryHref ?? LISTING_PATH}
                     className={`flex h-12 items-center gap-2.5 rounded-full bg-white px-6 text-base font-semibold drop-shadow-[0px_6px_8px_rgba(0,0,0,0.14)] transition-transform hover:-translate-y-0.5 md:h-14 md:px-7 md:text-[17px] ${styles.primaryText}`}
                   >
                     {slide.primary}

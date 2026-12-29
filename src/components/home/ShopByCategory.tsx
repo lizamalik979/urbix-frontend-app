@@ -6,6 +6,8 @@ import { LISTING_PATH } from "@/lib/catalog";
 
 type Category = {
   id: string;
+  /** The category's listing; `category` must be its exact name in the admin panel. */
+  href: string;
   image: string;
   imageAlt: string;
   overlay?: string;
@@ -27,6 +29,7 @@ type Category = {
 const categories: Category[] = [
   {
     id: "masalas",
+    href: `${LISTING_PATH}?category=Spices+and+Masalas`,
     image: "/images/category-masalas.png",
     imageAlt: "URBIX groundnut oil, sunflower oil and A2 cow ghee",
     overlay:
@@ -50,6 +53,7 @@ const categories: Category[] = [
   },
   {
     id: "snacks",
+    href: `${LISTING_PATH}?category=Chips+and+Namkeens`,
     image: "/images/category-snacks.png",
     imageAlt: "URBIX chips packets with potato chips",
     overlay:
@@ -78,6 +82,7 @@ const categories: Category[] = [
   },
   {
     id: "drinks",
+    href: `${LISTING_PATH}?category=Drinks`,
     image: "/images/category-drinks.png",
     imageAlt: "Urnova drinking water bottle and glass by a lake",
     badge: {
@@ -121,7 +126,7 @@ export function ShopByCategory() {
         {categories.map((category) => (
           <Link
             key={category.id}
-            href={LISTING_PATH}
+            href={category.href}
             className="group relative block h-[376px] overflow-hidden rounded-[28px] border border-white/70 shadow-[0px_18px_40px_0px_rgba(20,10,6,0.1)]"
           >
             <Image

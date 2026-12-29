@@ -6,7 +6,11 @@
  * is then handed to the `startSession` Server Action, which keeps it in an httpOnly cookie.
  */
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
+// Must be read as a literal `process.env.NEXT_PUBLIC_API_URL`: Next.js only inlines that form into browser code.
+const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+if (!apiUrl) throw new Error("NEXT_PUBLIC_API_URL is not set.");
+
+export const API_URL = apiUrl.replace(/\/+$/, "");
 const USER_API = `${API_URL}/api/v1/user`;
 
 export type ApiResult<T> =

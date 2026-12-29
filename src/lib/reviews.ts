@@ -54,3 +54,15 @@ export function checkReview(rating: number, title: string, comment: string): str
   if (comment.length > COMMENT_MAX) return `Keep your review under ${COMMENT_MAX} characters.`;
   return null;
 }
+
+/** A published review as the homepage's "What Our Customers Say" shows it. */
+export type FeaturedReview = {
+  id: string;
+  /** Already shortened by the API, e.g. "Priya S." */
+  name: string;
+  rating: number;
+  comment: string;
+  product: { name: string; image: string | null; href: string };
+};
+
+export type FeaturedReviews = { reviews: FeaturedReview[]; average: number; total: number };

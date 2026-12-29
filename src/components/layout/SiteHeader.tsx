@@ -2,6 +2,7 @@ import { House } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ABOUT_PATH } from "@/lib/about";
 import { BRANDS_PATH } from "@/lib/brands";
 import { categoryHref } from "@/lib/catalog";
 import { getNavCategories } from "@/lib/catalog-api";
@@ -18,9 +19,8 @@ function navLinkClass(current: boolean) {
 }
 
 /**
- * `active`: "home", "account" (highlights the account control), "brands" (the Our Brands page), or the name of
- * the category to highlight;
- * anything else highlights nothing.
+ * `active`: "home", "account" (highlights the account control), "brands" (the Our Brands page), "about" (the About Us
+ * page), or the name of the category to highlight; anything else highlights nothing.
  * `query`: the current search, shown in the search box (the listing passes it).
  */
 export async function SiteHeader({ active = "home", query = "" }: { active?: string; query?: string }) {
@@ -86,6 +86,13 @@ export async function SiteHeader({ active = "home", query = "" }: { active?: str
             className={navLinkClass(active === "brands")}
           >
             Our Brands
+          </Link>
+          <Link
+            href={ABOUT_PATH}
+            aria-current={active === "about" ? "page" : undefined}
+            className={navLinkClass(active === "about")}
+          >
+            About Us
           </Link>
         </nav>
       </div>

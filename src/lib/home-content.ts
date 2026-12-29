@@ -3,6 +3,7 @@
  * Swap these for API/CMS data when the catalogue backend is ready.
  */
 
+import { ABOUT_PATH } from "./about";
 import { ACCOUNT_PATH } from "./account";
 import { BRANDS_PATH } from "./brands";
 
@@ -148,6 +149,8 @@ export type HeroSlide = {
   title: [string, string];
   body: string;
   primary: string;
+  /** Where the primary button links; omitted means the full product listing. */
+  primaryHref?: string;
   /** Optional second button; omitted means the slide shows only the primary one. */
   secondary?: string;
   /** Where the secondary button links; omitted means no destination yet. */
@@ -185,6 +188,7 @@ export const heroSlides: HeroSlide[] = [
     title: ["The original,", "made new."],
     body: "Pure, balanced drinking water — from 250 ml bottles to 20 L jars.",
     primary: "Shop Drinks",
+    primaryHref: "/products?category=Drinks",
     copyTop: 160,
     copyGap: 34,
     theme: "dark",
@@ -199,6 +203,7 @@ export const heroSlides: HeroSlide[] = [
     title: ["Masalas, made", "the old way."],
     body: "Ground fresh and packed with care — spices, pickles and namkeen for every kitchen.",
     primary: "Shop Masalas",
+    primaryHref: "/products?category=Spices+and+Masalas",
     secondary: "Our Brands",
     secondaryHref: "/brands",
     copyTop: 96,
@@ -207,67 +212,14 @@ export const heroSlides: HeroSlide[] = [
   },
 ];
 
-export type Testimonial = {
-  id: string;
-  name: string;
-  city: string;
-  quote: string;
-  photo: string;
-  avatar: string;
-};
-
-export const testimonials: Testimonial[] = [
-  {
-    id: "priya",
-    name: "Priya S.",
-    city: "Mumbai",
-    quote:
-      "“The chips are absolutely delicious! Crispy, flavourful and perfect for family snacks.”",
-    photo: "/images/review-1.png",
-    avatar: "/images/avatar-1.png",
-  },
-  {
-    id: "rohit",
-    name: "Rohit M.",
-    city: "Delhi",
-    quote: "“Urnova water is so pure and refreshing. Our whole family loves it!”",
-    photo: "/images/review-2.png",
-    avatar: "/images/avatar-2.png",
-  },
-  {
-    id: "anita",
-    name: "Anita K.",
-    city: "Bengaluru",
-    quote:
-      "“Great taste, great quality. The Classic Salted chips never disappoint!”",
-    photo: "/images/review-3.png",
-    avatar: "/images/avatar-3.png",
-  },
-  {
-    id: "meera",
-    name: "Meera R.",
-    city: "Pune",
-    quote:
-      "“URBIX masalas smell just like my nani’s kitchen. Fresh, strong and full of flavour.”",
-    photo: "/images/review-4.png",
-    avatar: "/images/avatar-4.png",
-  },
-  {
-    id: "vikram",
-    name: "Vikram S.",
-    city: "Hyderabad",
-    quote:
-      "“The 20 L jar subscription is so easy. Clean water arrives on time, every week.”",
-    photo: "/images/review-5.png",
-    avatar: "/images/avatar-5.png",
-  },
-];
-
 /** The footer's columns after "Shop", whose links are the catalogue's categories (SiteFooter loads them). */
 export const footerColumns = [
   {
-    title: "Our brands",
-    links: [{ label: "Our Brands", href: BRANDS_PATH }],
+    title: "Company",
+    links: [
+      { label: "About Us", href: ABOUT_PATH },
+      { label: "Our Brands", href: BRANDS_PATH },
+    ],
   },
   {
     title: "Your account",
