@@ -16,7 +16,8 @@ export async function BestsellersSection() {
 
   return (
     <ProductSection
-      id="bestsellers"
+      id="bestsellers-title"
+      anchor="bestsellers"
       eyebrow="URBIX BESTSELLERS"
       eyebrowGap={30}
       title="Loved by Our Customers"

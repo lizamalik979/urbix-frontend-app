@@ -148,7 +148,10 @@ export type HeroSlide = {
   title: [string, string];
   body: string;
   primary: string;
-  secondary: string;
+  /** Optional second button; omitted means the slide shows only the primary one. */
+  secondary?: string;
+  /** Where the secondary button links; omitted means no destination yet. */
+  secondaryHref?: string;
   /** Vertical offset of the copy block and spacing between its rows (px). */
   copyTop: number;
   copyGap: number;
@@ -167,6 +170,7 @@ export const heroSlides: HeroSlide[] = [
     body: "Fresh masalas, crunchy namkeen and pure Urnova water — all from URBIX.",
     primary: "Shop Now",
     secondary: "Explore range",
+    secondaryHref: "#bestsellers",
     copyTop: 128,
     copyGap: 20,
     theme: "light",
@@ -181,7 +185,6 @@ export const heroSlides: HeroSlide[] = [
     title: ["The original,", "made new."],
     body: "Pure, balanced drinking water — from 250 ml bottles to 20 L jars.",
     primary: "Shop Drinks",
-    secondary: "Subscribe & save",
     copyTop: 160,
     copyGap: 34,
     theme: "dark",
@@ -196,7 +199,8 @@ export const heroSlides: HeroSlide[] = [
     title: ["Masalas, made", "the old way."],
     body: "Ground fresh and packed with care — spices, pickles and namkeen for every kitchen.",
     primary: "Shop Masalas",
-    secondary: "Our story",
+    secondary: "Our Brands",
+    secondaryHref: "/brands",
     copyTop: 96,
     copyGap: 12,
     theme: "neutral",
